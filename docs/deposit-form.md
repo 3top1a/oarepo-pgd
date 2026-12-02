@@ -39,6 +39,31 @@ A form whose own section renders `ProfileFields`, in a section with another key 
 
   The wrapped section gets the label **Files and meanings**, the controls around its uploader and the two profile fields, so the tab shows the server's profile errors.
 
+  The same thing written out, when the section list is easier to build directly than to map over:
+
+  ```jsx
+  import { ProfileFields } from "@js/oarepo_pgd";
+
+  const sections = mySections.map((section) =>
+    section.key === "files"
+      ? {
+          ...section,
+          label: "Files and meanings",
+          component: (props) => (
+            <ProfileFields {...props} uploader={<section.component {...props} />} />
+          ),
+          includesPaths: [
+            ...(section.includesPaths ?? []),
+            "metadata.pgd_deposition_profile",
+            "metadata.pgd_file_annotations",
+          ],
+        }
+      : section,
+  );
+  ```
+
+  This is what `withProfiles` does; write it out when the label differs from its default, or when the section keys are not known in advance. Both forms show the server's profile errors on the tab, because the wrapped section also claims the two profile fields in `includesPaths`.
+
 - *Any other form* renders `ProfileFields` around its uploader:
 
   ```js
@@ -55,16 +80,26 @@ A frontend outside the repository's deposit form uses the API; see [API](api.md)
 
 ## Replacing parts of the controls
 
-Four parts of the controls are overridable components, in the standard and in custom forms. Their ids start with the form's prefix: the model's `application_id` with a capital letter, followed by `.Form`, for example `Datasets.Form`.
+The controls are built from overridable components, in the standard and in custom forms. Their ids start with the form's prefix: the model's `application_id` with a capital letter, followed by `.Form`, for example `Datasets.Form`.
+
+Each meaningful node has its own id, so a repository can change one row, one card or the place of the uploader without replacing the form. The widest id is `ProfileFields.Body`: a replacement receives all the data below and returns its own arrangement.
 
 | ID | Component | Props |
 |---|---|---|
+| `<prefix>.ProfileFields.Body` | The whole arrangement inside the section | `configuration`, `profile`, `selected`, `types`, `counts`, `errors`, `keys`, `annotations`, `onAnnotationChange` |
+| `<prefix>.ProfileFields.Uploader` | The host's uploader | none of its own; the uploader is its child |
 | `<prefix>.ProfileFields.ProfileSelector` | `ProfileSelector` | `profiles`, `value` (the selected profile's id or `""`), `onChange(id)` |
 | `<prefix>.ProfileFields.RequirementCards` | `RequirementCards` | `profile`, `types` (semantic types by id, a `Map`), `counts` (file count by requirement id) |
+| `<prefix>.ProfileFields.RequirementCards.item.<requirement id>` | One requirement's card | `requirement`, `total` (the file count), `state` (`met`, `unmet` or `advised`), `types` |
 | `<prefix>.ProfileFields.FileAssignments` | `FileAssignments` | `configuration`, `profile`, `types`, `keys` (the uploaded files), `annotations`, `errors`, `onAnnotationChange(key, changes)` |
+| `<prefix>.ProfileFields.FileAssignments.item.<file key>` | One file's row | `fileKey`, `annotation`, `assigned` (its semantic type ids), `alerts`, `types`, `configuration`, `permitted` (the type ids the profile allows), `onAnnotationChange`, `index` |
 | `<prefix>.ProfileFields.SemanticDefinitions` | `SemanticDefinitions` | `semanticTypes` |
 
-A replacement receives the same props as the plugin's component. The plugin computes the counts and errors, and `onAnnotationChange` merges the changed fields, such as `description` or the full `semantic_types` list, into the file's annotation in the form. The plugin's components are exported from `@js/oarepo_pgd`, so a replacement can also wrap one. For example, a short list of requirements in place of the cards:
+A replacement receives the same props as the plugin's component. The plugin computes the counts and errors, and `onAnnotationChange` merges the changed fields, such as `description` or the full `semantic_types` list, into the file's annotation in the form. The plugin's components are exported from `@js/oarepo_pgd`, so a replacement can also wrap one.
+
+Wrapping the uploader (`Uploader`) keeps the files section mounted while the rest of the arrangement changes, which is what stops selected-but-unuploaded files from being dropped.
+
+`RequirementCards` and `FileAssignments` also export `uid`, the function that builds their item ids. Pass it when you render them yourself, so their items stay in the form's namespace; without it the ids fall back to `RequirementCards.*` and `FileAssignments.*`. For example, a short list of requirements in place of the cards:
 
 ```js
 // ui/datasets/semantic-ui/js/datasets/forms/MyRequirementCards.jsx

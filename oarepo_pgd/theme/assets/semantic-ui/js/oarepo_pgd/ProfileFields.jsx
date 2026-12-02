@@ -71,56 +71,75 @@ export function ProfileFields({ record, uploader }) {
   }, [controls]);
   const types = new Map((configuration?.semantic_types ?? []).map((type) => [type.id, type]));
 
+  // Arguments a replacement of the profile selector needs
+  const bodyProps = {
+    configuration,
+    profile,
+    selected,
+    types,
+    counts: result.counts,
+    errors: result.errors,
+    keys,
+    annotations,
+    onAnnotationChange,
+  };
+
   // One tree for every state, with the uploader always in the same place:
   // switching a record to metadata-only and back must not remount the
   // uploader, which would drop files selected but not yet uploading.
   return (
     <section className="profile-guided">
-      {controls && (
+      <Overridable id={uid("Body")} {...bodyProps}>
         <>
-          <h2>{t("Describe files with a profile")}</h2>
-          <p>{t("Choose a deposition profile, upload your files, and review their meanings. You can save your draft and continue later.")}</p>
-          <Overridable id={uid("ProfileSelector")}>
-            <ProfileSelector
-              profiles={configuration.profiles}
-              value={profile?.id ?? ""}
-              onChange={(value) => {
-                const choice = configuration.profiles.find((item) => item.id === value);
-                setFieldValue("metadata.pgd_deposition_profile", choice ? { id: choice.id, revision: choice.revision } : {});
-              }}
-            />
-          </Overridable>
-          {selected?.id && !profile && (
+          {controls && (
+            <>
+              <h2>{t("Describe files with a profile")}</h2>
+              <p>{t("Choose a deposition profile, upload your files, and review their meanings. You can save your draft and continue later.")}</p>
+              <Overridable id={uid("ProfileSelector")}>
+                <ProfileSelector
+                  profiles={configuration.profiles}
+                  value={profile?.id ?? ""}
+                  onChange={(value) => {
+                    const choice = configuration.profiles.find((item) => item.id === value);
+                    setFieldValue("metadata.pgd_deposition_profile", choice ? { id: choice.id, revision: choice.revision } : {});
+                  }}
+                />
+              </Overridable>
+              {selected?.id && !profile && (
+                <Message negative role="alert">
+                  {t("This draft uses a profile version that is no longer available. Select a profile and review the file meanings.")}
+                </Message>
+              )}
+              {profile && (
+                <Overridable id={uid("RequirementCards")}>
+                  <RequirementCards profile={profile} types={types} counts={result.counts}
+                    uid={(part) => uid(`RequirementCards.${part}`)} />
+                </Overridable>
+              )}
+              <h3 className="rel-mt-2">{t("Upload files")}</h3>
+            </>
+          )}
+          {filesEnabled && !configuration && (
             <Message negative role="alert">
-              {t("This draft uses a profile version that is no longer available. Select a profile and review the file meanings.")}
+              {t("The deposition profiles are missing from this form's configuration, so file requirements cannot be checked.")}
             </Message>
           )}
-          {profile && (
-            <Overridable id={uid("RequirementCards")}>
-              <RequirementCards profile={profile} types={types} counts={result.counts} />
-            </Overridable>
+          <Overridable id={uid("Uploader")}>{uploader}</Overridable>
+          {controls && profile && (
+            <>
+              <Overridable id={uid("FileAssignments")}>
+                <FileAssignments configuration={configuration} profile={profile} types={types} keys={keys}
+                  annotations={annotations} errors={result.errors}
+                  onAnnotationChange={onAnnotationChange}
+                  uid={(part) => uid(`FileAssignments.${part}`)} />
+              </Overridable>
+              <Overridable id={uid("SemanticDefinitions")}>
+                <SemanticDefinitions semanticTypes={configuration.semantic_types} />
+              </Overridable>
+            </>
           )}
-          <h3 className="rel-mt-2">{t("Upload files")}</h3>
         </>
-      )}
-      {filesEnabled && !configuration && (
-        <Message negative role="alert">
-          {t("The deposition profiles are missing from this form's configuration, so file requirements cannot be checked.")}
-        </Message>
-      )}
-      {uploader}
-      {controls && profile && (
-        <>
-          <Overridable id={uid("FileAssignments")}>
-            <FileAssignments configuration={configuration} profile={profile} types={types} keys={keys}
-              annotations={annotations} errors={result.errors}
-              onAnnotationChange={onAnnotationChange} />
-          </Overridable>
-          <Overridable id={uid("SemanticDefinitions")}>
-            <SemanticDefinitions semanticTypes={configuration.semantic_types} />
-          </Overridable>
-        </>
-      )}
+      </Overridable>
     </section>
   );
 }
