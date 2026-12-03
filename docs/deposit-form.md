@@ -50,7 +50,9 @@ A form whose own section renders `ProfileFields`, in a section with another key 
           ...section,
           label: "Files and meanings",
           component: (props) => (
-            <ProfileFields {...props} uploader={<section.component {...props} />} />
+            <ProfileFields {...props}>
+              <section.component {...props} />
+            </ProfileFields>
           ),
           includesPaths: [
             ...(section.includesPaths ?? []),
@@ -64,15 +66,18 @@ A form whose own section renders `ProfileFields`, in a section with another key 
 
   This is what `withProfiles` does; write it out when the label differs from its default, or when the section keys are not known in advance. Both forms show the server's profile errors on the tab, because the wrapped section also claims the two profile fields in `includesPaths`.
 
-- *Any other form* renders `ProfileFields` around its uploader:
+- *Any other form* renders `ProfileFields` around its uploader, which goes in as children:
 
-  ```js
+  ```jsx
   import { ProfileFields } from "@js/oarepo_pgd";
 
-  <ProfileFields record={record} uploader={<MyUploader />} />
+  <ProfileFields record={record}>
+    <h2>Upload your files</h2>
+    <MyUploader />
+  </ProfileFields>
   ```
 
-  It must be inside the form's Formik, Redux and form-config context, as the standard sections are. Showing the server's errors for `metadata.pgd_deposition_profile` and `metadata.pgd_file_annotations` next to the files is then the form's own task.
+  The children are rendered where the section's own uploader would be, so a repository can put its own heading, help text or other markup next to the uploader; everything the plugin controls stays above and below it. It must be inside the form's Formik, Redux and form-config context, as the standard sections are. Showing the server's errors for `metadata.pgd_deposition_profile` and `metadata.pgd_file_annotations` next to the files is then the form's own task.
 
 The override's ids start with a prefix derived from the `application_id` of the model's UI resource config. When the deposit page uses another prefix, it stops with an error that names the value to pass to `pgd_preset`, or asks to switch the override off.
 
@@ -87,7 +92,7 @@ Each meaningful node has its own id, so a repository can change one row, one car
 | ID | Component | Props |
 |---|---|---|
 | `<prefix>.ProfileFields.Body` | The whole arrangement inside the section | `configuration`, `profile`, `selected`, `types`, `counts`, `errors`, `keys`, `annotations`, `onAnnotationChange` |
-| `<prefix>.ProfileFields.Uploader` | The host's uploader | none of its own; the uploader is its child |
+| `<prefix>.ProfileFields.Uploader` | The host's uploader and the markup around it | wraps the user's uploader |
 | `<prefix>.ProfileFields.ProfileSelector` | `ProfileSelector` | `profiles`, `value` (the selected profile's id or `""`), `onChange(id)` |
 | `<prefix>.ProfileFields.RequirementCards` | `RequirementCards` | `profile`, `types` (semantic types by id, a `Map`), `counts` (file count by requirement id) |
 | `<prefix>.ProfileFields.RequirementCards.item.<requirement id>` | One requirement's card | `requirement`, `total` (the file count), `state` (`met`, `unmet` or `advised`), `types` |

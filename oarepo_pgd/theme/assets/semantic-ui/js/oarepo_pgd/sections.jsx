@@ -16,7 +16,9 @@ export function withProfiles(sections, { label = t("Files and meanings") } = {})
           ...section,
           label,
           component: (props) => (
-            <ProfileFields {...props} uploader={<section.component {...props} />} />
+            <ProfileFields {...props}>
+              <section.component {...props} />
+            </ProfileFields>
           ),
           includesPaths: [...(section.includesPaths ?? []), ...PATHS],
         }

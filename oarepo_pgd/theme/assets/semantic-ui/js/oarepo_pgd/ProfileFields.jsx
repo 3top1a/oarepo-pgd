@@ -18,12 +18,9 @@ import { SemanticDefinitions } from "./SemanticDefinitions";
 const offerProfile = profilePreselection();
 
 /**
- * Files section with profile selection, requirement cards and file meanings around the standard uploader.
- *
- * The four parts are overridable under the form's prefix, e.g. `Datasets.Form.ProfileFields.RequirementCards`.
- * A replacement receives the same props as the plugin's component, so it changes the markup and keeps the logic.
+ * Files section with profile selection, requirement cards and file meanings around the host's uploader.
  */
-export function ProfileFields({ record, uploader }) {
+export function ProfileFields({ record, children }) {
   const { setFieldValue } = useFormikContext();
   const store = useStore();
   const { overridableIdPrefix } = useFormConfig();
@@ -124,7 +121,9 @@ export function ProfileFields({ record, uploader }) {
               {t("The deposition profiles are missing from this form's configuration, so file requirements cannot be checked.")}
             </Message>
           )}
-          <Overridable id={uid("Uploader")}>{uploader}</Overridable>
+          <Overridable id={uid("Uploader")}>
+            <>{children}</>
+          </Overridable>
           {controls && profile && (
             <>
               <Overridable id={uid("FileAssignments")}>
@@ -146,5 +145,5 @@ export function ProfileFields({ record, uploader }) {
 
 ProfileFields.propTypes = {
   record: PropTypes.object,
-  uploader: PropTypes.node.isRequired,
+  children: PropTypes.node.isRequired,
 };
