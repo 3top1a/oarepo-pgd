@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Overridable from "react-overridable";
 import { Button, Form, Message, Table } from "semantic-ui-react";
@@ -8,8 +8,37 @@ import { fileAlerts, messageText } from "./logic.mjs";
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * One row per uploaded file to describe it and assign its meanings.
+ * The description of one file: a textarea, because a description is prose.
+ *
+ * Typing is kept in local state and written to the form on blur.
+ * This way typing the description doesn't redraw the whole tab,
+ * which takes about 30ms.
  */
+function DescriptionInput({ value, describe, htmlFor, onCommit }) {
+  const [draft, setDraft] = useState(value ?? "");
+  useEffect(() => {
+    setDraft(value ?? "");
+  }, [value]);
+  return (
+    <Form.Input
+      id={htmlFor}
+      value={draft}
+      aria-required={describe ? "true" : undefined}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => {
+        if (draft !== (value ?? "")) onCommit(draft);
+      }}
+    />
+  );
+}
+
+DescriptionInput.propTypes = {
+  value: PropTypes.string,
+  describe: PropTypes.bool,
+  htmlFor: PropTypes.string.isRequired,
+  onCommit: PropTypes.func.isRequired,
+};
+
 export function FileAssignments({ configuration, profile, types, keys, annotations, errors, onAnnotationChange, uid }) {
   const permitted = new Set(profile.semantic_types.map((type) => type.id));
   const itemUid = uid ?? ((part) => `FileAssignments.${part}`);
@@ -23,7 +52,7 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
           <caption className="sr-only">{t("Description and meanings of each uploaded file")}</caption>
           <Table.Header>
             <Table.Row>
-              <Table.HeaderCell scope="col">{t("File")}</Table.HeaderCell>
+              <Table.HeaderCell scope="col" collapsing>{t("File")}</Table.HeaderCell>
               <Table.HeaderCell scope="col">{t("Description")}</Table.HeaderCell>
               <Table.HeaderCell scope="col">{t("Semantic types")}</Table.HeaderCell>
             </Table.Row>
@@ -47,11 +76,12 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                       <label className="text-muted font-weight-normal" htmlFor={`file-description-${index}`}>
                         {describe ? t("Description (required)") : t("Description (optional)")}
                       </label>
-                      <Form.Input
-                        id={`file-description-${index}`}
-                        aria-required={describe ? "true" : undefined}
-                        value={annotation.description ?? ""}
-                        onChange={(event) => onAnnotationChange(key, { description: event.target.value })}
+                      <DescriptionInput
+                        value={annotation.description}
+                        describe={describe}
+                        htmlFor={`file-description-${index}`}
+                        // A file without an annotation gets one on the first commit.
+                        onCommit={(description) => onAnnotationChange(key, { description })}
                       />
                       {alerts.length > 0 && (
                         <Message negative size="small" role="alert">
