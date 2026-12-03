@@ -7,6 +7,9 @@ import { fileAlerts, messageText } from "./logic.mjs";
 
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** The id of the visually hidden definition of one semantic type. */
+const definitionId = (typeId) => `pgd-type-definition-${typeId}`;
+
 /**
  * The description of one file: a textarea, because a description is prose.
  *
@@ -99,7 +102,9 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                           .filter((type) => permitted.has(type.id) || assigned.includes(type.id))
                           .map((type) => (
                             // A toggle button reports its state through aria-pressed.
-                            <Button key={type.id} type="button" size="small" compact toggle className="mb-5" title={type.definition}
+                            <Button key={type.id} type="button" size="small" compact toggle className="mb-5"
+                              aria-describedby={type.definition ? definitionId(type.id) : undefined}
+                              title={type.definition}
                               active={assigned.includes(type.id)}
                               onClick={() => onAnnotationChange(key, {
                                 semantic_types: assigned.includes(type.id)
@@ -124,6 +129,16 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
           </Table.Body>
         </Table>
       )}
+      {/* Visually hidden, and only referenced by the buttons' aria-describedby,
+          so the definition reaches assistive technology and never duplicates
+          the visible text as an aria-label would. */}
+      <span className="sr-only">
+        {configuration.semantic_types
+          .filter((type) => type.definition)
+          .map((type) => (
+            <span key={type.id} id={definitionId(type.id)}>{type.definition}</span>
+          ))}
+      </span>
     </>
   );
 }
