@@ -17,10 +17,6 @@ export function RequirementCards({ profile, types, counts, uid }) {
   return (
     <>
       <h3 className="rel-mt-2">{t("File requirements")}</h3>
-      <p role="status">
-        <strong>{t("{{met}}/{{total}} required file counts met", { met, total: required.length })}</strong>
-      </p>
-      <p>{t("File counts update automatically from the meanings you select.")}</p>
       <Card.Group>
         {profile.requirements.map((requirement) => {
           const total = counts[requirement.id] ?? 0;
