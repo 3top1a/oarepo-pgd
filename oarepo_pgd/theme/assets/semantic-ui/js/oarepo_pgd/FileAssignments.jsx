@@ -20,10 +20,12 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
       <p>{t("Review the suggested meanings for each file and change them if needed.")}</p>
       {!keys.length ? <p>{t("No completed uploads yet.")}</p> : (
         <Table celled>
+          <caption className="sr-only">{t("Description and meanings of each uploaded file")}</caption>
           <Table.Header>
             <Table.Row>
-              <Table.HeaderCell>{t("File and description")}</Table.HeaderCell>
-              <Table.HeaderCell>{t("Semantic types")}</Table.HeaderCell>
+              <Table.HeaderCell scope="col">{t("File")}</Table.HeaderCell>
+              <Table.HeaderCell scope="col">{t("Description")}</Table.HeaderCell>
+              <Table.HeaderCell scope="col">{t("Semantic types")}</Table.HeaderCell>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -38,13 +40,16 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                   configuration={configuration} permitted={permitted}
                   onAnnotationChange={onAnnotationChange} index={index}>
                   <Table.Row>
+                    <td scope="row">
+                      {key}
+                    </td>
                     <Table.Cell className="text-break">
-                      <strong>{key}</strong>
+                      <label className="text-muted font-weight-normal" htmlFor={`file-description-${index}`}>
+                        {describe ? t("Description (required)") : t("Description (optional)")}
+                      </label>
                       <Form.Input
-                        // File names are not valid ids; the row number ties the label to its input.
                         id={`file-description-${index}`}
-                        label={describe ? t("Description (required)") : t("Description (optional)")}
-                        aria-label={t("{{file}} description", { file: key })}
+                        aria-required={describe ? "true" : undefined}
                         value={annotation.description ?? ""}
                         onChange={(event) => onAnnotationChange(key, { description: event.target.value })}
                       />
