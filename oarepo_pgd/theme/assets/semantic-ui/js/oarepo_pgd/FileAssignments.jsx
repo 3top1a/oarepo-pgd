@@ -11,7 +11,7 @@ const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const definitionId = (typeId) => `pgd-type-definition-${typeId}`;
 
 /**
- * The description of one file: a textarea, because a description is prose.
+ * The description field of one file.
  *
  * Typing is kept in local state and written to the form on blur.
  * This way typing the description doesn't redraw the whole tab,
