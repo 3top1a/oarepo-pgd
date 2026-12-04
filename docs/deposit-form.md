@@ -87,11 +87,11 @@ A frontend outside the repository's deposit form uses the API; see [API](api.md)
 
 The controls are built from overridable components, in the standard and in custom forms. Their ids start with the form's prefix: the model's `application_id` with a capital letter, followed by `.Form`, for example `Datasets.Form`.
 
-Each meaningful node has its own id, so a repository can change one row, one card or the place of the uploader without replacing the form. The widest id is `ProfileFields.Body`: a replacement receives all the data below and returns its own arrangement.
+Each meaningful node has its own id, so a repository can change one row, one card or the place of the uploader without replacing the form. The widest id is `ProfileFields.Body`: a replacement receives all the data below and returns its own arrangement. That arrangement must render the `uploader` it receives, or the section has no uploader.
 
 | ID | Component | Props |
 |---|---|---|
-| `<prefix>.ProfileFields.Body` | The whole arrangement inside the section | `configuration`, `profile`, `selected`, `types`, `counts`, `errors`, `keys`, `annotations`, `onAnnotationChange` |
+| `<prefix>.ProfileFields.Body` | The whole arrangement inside the section | `uploader` (the host's uploader, as an element to render), `configuration`, `profile`, `selected`, `types`, `counts`, `errors`, `keys`, `annotations`, `onAnnotationChange` |
 | `<prefix>.ProfileFields.Uploader` | The host's uploader and the markup around it | wraps the user's uploader |
 | `<prefix>.ProfileFields.ProfileSelector` | `ProfileSelector` | `profiles`, `value` (the selected profile's id or `""`), `onChange(id)` |
 | `<prefix>.ProfileFields.RequirementCards` | `RequirementCards` | `profile`, `types` (semantic types by id, a `Map`), `counts` (file count by requirement id) |

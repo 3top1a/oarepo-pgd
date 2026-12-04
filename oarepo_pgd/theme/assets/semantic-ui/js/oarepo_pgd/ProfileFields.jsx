@@ -68,8 +68,17 @@ export function ProfileFields({ record, children }) {
   }, [controls]);
   const types = new Map((configuration?.semantic_types ?? []).map((type) => [type.id, type]));
 
-  // Arguments a replacement of the profile selector needs
+  // The uploader in its own overridable. A replacement of the body gets this
+  // element and places it, since the host's uploader is not the plugin's to rebuild.
+  const uploaderSlot = (
+    <Overridable id={uid("Uploader")}>
+      <>{children}</>
+    </Overridable>
+  );
+
+  // What a replacement of the body needs.
   const bodyProps = {
+    uploader: uploaderSlot,
     configuration,
     profile,
     selected,
@@ -121,9 +130,7 @@ export function ProfileFields({ record, children }) {
               {t("The deposition profiles are missing from this form's configuration, so file requirements cannot be checked.")}
             </Message>
           )}
-          <Overridable id={uid("Uploader")}>
-            <>{children}</>
-          </Overridable>
+          {uploaderSlot}
           {controls && profile && (
             <>
               <Overridable id={uid("FileAssignments")}>
