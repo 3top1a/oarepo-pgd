@@ -94,9 +94,9 @@ Each meaningful node has its own id, so a repository can change one row, one car
 | `<prefix>.ProfileFields.Body` | The whole arrangement inside the section | `uploader` (the host's uploader, as an element to render), `configuration`, `profile`, `selected`, `types`, `counts`, `errors`, `keys`, `annotations`, `onAnnotationChange` |
 | `<prefix>.ProfileFields.Uploader` | The host's uploader and the markup around it | wraps the user's uploader |
 | `<prefix>.ProfileFields.ProfileSelector` | `ProfileSelector` | `profiles`, `value` (the selected profile's id or `""`), `onChange(id)` |
-| `<prefix>.ProfileFields.RequirementCards` | `RequirementCards` | `profile`, `types` (semantic types by id, a `Map`), `counts` (file count by requirement id) |
+| `<prefix>.ProfileFields.RequirementCards` | `RequirementCards` | `profile`, `types` (semantic types by id, a `Map`), `counts` (file count by requirement id), `uid` |
 | `<prefix>.ProfileFields.RequirementCards.item.<requirement id>` | One requirement's card | `requirement`, `total` (the file count), `state` (`met`, `unmet` or `advised`), `types` |
-| `<prefix>.ProfileFields.FileAssignments` | `FileAssignments` | `configuration`, `profile`, `types`, `keys` (the uploaded files), `annotations`, `errors`, `onAnnotationChange(key, changes)` |
+| `<prefix>.ProfileFields.FileAssignments` | `FileAssignments` | `configuration`, `profile`, `types`, `keys` (the uploaded files), `annotations`, `errors`, `onAnnotationChange(key, changes)`, `uid` |
 | `<prefix>.ProfileFields.FileAssignments.item.<file key>` | One file's row | `fileKey`, `annotation`, `assigned` (its semantic type ids), `alerts`, `types`, `configuration`, `permitted` (the type ids the profile allows), `onAnnotationChange`, `index` |
 | `<prefix>.ProfileFields.SemanticDefinitions` | `SemanticDefinitions` | `semanticTypes` |
 
@@ -104,7 +104,7 @@ A replacement receives the same props as the plugin's component. The plugin comp
 
 Wrapping the uploader (`Uploader`) keeps the files section mounted while the rest of the arrangement changes, which is what stops selected-but-unuploaded files from being dropped.
 
-`RequirementCards` and `FileAssignments` also export `uid`, the function that builds their item ids. Pass it when you render them yourself, so their items stay in the form's namespace; without it the ids fall back to `RequirementCards.*` and `FileAssignments.*`. For example, a short list of requirements in place of the cards:
+`RequirementCards` and `FileAssignments` also take a `uid` prop, the function that builds their item ids. A replacement receives it with the other props; pass it on when you render the plugin's component yourself, so their items stay in the form's namespace; without it the ids fall back to `RequirementCards.*` and `FileAssignments.*`. For example, a short list of requirements in place of the cards:
 
 ```js
 // ui/datasets/semantic-ui/js/datasets/forms/MyRequirementCards.jsx
