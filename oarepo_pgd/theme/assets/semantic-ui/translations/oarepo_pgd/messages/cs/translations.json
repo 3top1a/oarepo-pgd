@@ -27,6 +27,7 @@
   "{{label}} is not a file meaning in the {{profile}} profile.": "{{label}} není význam souboru v profilu {{profile}}.",
   "{{label}} needs a description of what the file is.": "{{label}} vyžaduje popis toho, co soubor obsahuje.",
   "{{label}} (unsupported)": "{{label}} (nepodporováno)",
+  "{{met}}/{{total}} required file counts met": "Splněno {{met}}/{{total}} požadovaných počtů souborů",
   "No completed uploads yet.": "Zatím nejsou nahrané žádné soubory.",
   "Number of files: {{range}}": "Počet souborů: {{range}}",
   "{{profile}}: the profile has changed since it was selected. Select it again and review the file meanings.": "{{profile}}: profil se od svého výběru změnil. Vyberte ho znovu a zkontrolujte významy souborů.",
