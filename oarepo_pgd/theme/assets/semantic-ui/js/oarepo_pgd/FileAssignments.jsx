@@ -7,7 +7,7 @@ import { fileAlerts, messageText } from "./logic.mjs";
 
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** The id of the visually hidden definition of one semantic type. */
+/** The id of the hidden definition of one semantic type. */
 const definitionId = (typeId) => `pgd-type-definition-${typeId}`;
 
 /**
@@ -135,10 +135,10 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
           </Table.Body>
         </Table>
       )}
-      {/* Visually hidden, and only referenced by the buttons' aria-describedby,
-          so the definition reaches assistive technology and never duplicates
-          the visible text as an aria-label would. */}
-      <span className="sr-only">
+      {/* Hidden from everyone and only referenced by the buttons' aria-describedby,
+          which reads a hidden element too. Visually hidden text would be read out
+          a second time on its own, just before the visible definitions. */}
+      <span hidden>
         {configuration.semantic_types
           .filter((type) => type.definition)
           .map((type) => (
