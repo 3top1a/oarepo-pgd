@@ -75,9 +75,9 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                   onAnnotationChange={onAnnotationChange} index={index}>
                   <Table.Row>
                     {/* File names are not valid ids; the row number names the cell. */}
-                    <td scope="row" id={`file-name-${index}`}>
+                    <Table.Cell id={`file-name-${index}`}>
                       {key}
-                    </td>
+                    </Table.Cell>
                     <Table.Cell className="text-break">
                       <label className="text-muted font-weight-normal" id={`file-description-label-${index}`}
                         htmlFor={`file-description-${index}`}>
