@@ -17,7 +17,7 @@ const definitionId = (typeId) => `pgd-type-definition-${typeId}`;
  * This way typing the description doesn't redraw the whole tab,
  * which takes about 30ms.
  */
-function DescriptionInput({ value, describe, htmlFor, onCommit }) {
+function DescriptionInput({ value, describe, htmlFor, labelledBy, onCommit }) {
   const [draft, setDraft] = useState(value ?? "");
   useEffect(() => {
     setDraft(value ?? "");
@@ -25,6 +25,7 @@ function DescriptionInput({ value, describe, htmlFor, onCommit }) {
   return (
     <Form.Input
       id={htmlFor}
+      aria-labelledby={labelledBy}
       value={draft}
       aria-required={describe ? "true" : undefined}
       onChange={(event) => setDraft(event.target.value)}
@@ -39,6 +40,7 @@ DescriptionInput.propTypes = {
   value: PropTypes.string,
   describe: PropTypes.bool,
   htmlFor: PropTypes.string.isRequired,
+  labelledBy: PropTypes.string,
   onCommit: PropTypes.func.isRequired,
 };
 
@@ -72,17 +74,21 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                   configuration={configuration} permitted={permitted}
                   onAnnotationChange={onAnnotationChange} index={index}>
                   <Table.Row>
-                    <td scope="row">
+                    {/* File names are not valid ids; the row number names the cell. */}
+                    <td scope="row" id={`file-name-${index}`}>
                       {key}
                     </td>
                     <Table.Cell className="text-break">
-                      <label className="text-muted font-weight-normal" htmlFor={`file-description-${index}`}>
+                      <label className="text-muted font-weight-normal" id={`file-description-label-${index}`}
+                        htmlFor={`file-description-${index}`}>
                         {describe ? t("Description (required)") : t("Description (optional)")}
                       </label>
                       <DescriptionInput
                         value={annotation.description}
                         describe={describe}
                         htmlFor={`file-description-${index}`}
+                        // The same label on every row tells the rows apart only with the file's name before it.
+                        labelledBy={`file-name-${index} file-description-label-${index}`}
                         // A file without an annotation gets one on the first commit.
                         onCommit={(description) => onAnnotationChange(key, { description })}
                       />
