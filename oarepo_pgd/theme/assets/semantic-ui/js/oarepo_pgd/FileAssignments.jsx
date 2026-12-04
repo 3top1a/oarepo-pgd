@@ -75,7 +75,7 @@ export function FileAssignments({ configuration, profile, types, keys, annotatio
                   onAnnotationChange={onAnnotationChange} index={index}>
                   <Table.Row>
                     {/* File names are not valid ids; the row number names the cell. */}
-                    <Table.Cell id={`file-name-${index}`}>
+                    <Table.Cell id={`file-name-${index}`} className="text-break">
                       {key}
                     </Table.Cell>
                     <Table.Cell className="text-break">
